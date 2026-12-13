@@ -75,6 +75,7 @@ import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.SingleLineTextCheck
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutColorItem
+import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutImageItem
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutSliderItem
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutSwitchItem
 import com.movtery.zalithlauncher.ui.screens.rememberSwapTween
@@ -360,6 +361,8 @@ private fun StyleConfigEditor(
             onAlphaChange = { styleConfig.alpha = it },
             backgroundColor = styleConfig.backgroundColor,
             onBackgroundColorChange = { styleConfig.backgroundColor = it },
+            backgroundImage = styleConfig.backgroundImage,
+            onBackgroundImageChange = { styleConfig.backgroundImage = it },
             contentColor = styleConfig.contentColor,
             onContentColorChange = { styleConfig.contentColor = it },
             textSize = styleConfig.fontSize,
@@ -395,6 +398,8 @@ private fun StyleConfigEditor(
             onAlphaChange = { styleConfig.pressedAlpha = it },
             backgroundColor = styleConfig.pressedBackgroundColor,
             onBackgroundColorChange = { styleConfig.pressedBackgroundColor = it },
+            backgroundImage = styleConfig.pressedBackgroundImage,
+            onBackgroundImageChange = { styleConfig.pressedBackgroundImage = it },
             contentColor = styleConfig.pressedContentColor,
             onContentColorChange = { styleConfig.pressedContentColor = it },
             textSize = styleConfig.pressedFontSize,
@@ -416,6 +421,8 @@ private fun LazyListScope.commonStyleConfig(
     onAlphaChange: (Float) -> Unit,
     backgroundColor: Color,
     onBackgroundColorChange: (Color) -> Unit,
+    backgroundImage: String?,
+    onBackgroundImageChange: (String?) -> Unit,
     contentColor: Color,
     onContentColorChange: (Color) -> Unit,
     textSize: Int?,
@@ -448,6 +455,16 @@ private fun LazyListScope.commonStyleConfig(
             title = stringResource(R.string.control_editor_edit_style_config_background_color),
             color = backgroundColor,
             onColorChanged = onBackgroundColorChange
+        )
+    }
+
+    //背景图片
+    item(key = "background_image_$tag") {
+        InfoLayoutImageItem(
+            modifier = itemModifier.animateItem(),
+            title = stringResource(R.string.control_editor_edit_style_config_background_image),
+            image = backgroundImage,
+            onImageChanged = onBackgroundImageChange
         )
     }
 

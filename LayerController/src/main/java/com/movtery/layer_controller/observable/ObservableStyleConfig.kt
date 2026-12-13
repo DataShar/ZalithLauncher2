@@ -45,6 +45,8 @@ class ObservableStyleConfig(
     var pressedBorderWidth by mutableIntStateOf(config.pressedBorderWidth)
     var pressedBorderColor by mutableStateOf(config.pressedBorderColor)
     var pressedBorderRadius by mutableStateOf(config.pressedBorderRadius)
+    var backgroundImage by mutableStateOf(config.backgroundImage)
+    var pressedBackgroundImage by mutableStateOf(config.pressedBackgroundImage)
 
     override fun pack(): ButtonStyle.StyleConfig {
         return ButtonStyle.StyleConfig(
@@ -61,7 +63,9 @@ class ObservableStyleConfig(
             pressedFontSize = this.pressedFontSize,
             pressedBorderWidth = this.pressedBorderWidth,
             pressedBorderColor = this.pressedBorderColor,
-            pressedBorderRadius = this.pressedBorderRadius
+            pressedBorderRadius = this.pressedBorderRadius,
+            backgroundImage = this.backgroundImage,
+            pressedBackgroundImage = this.pressedBackgroundImage
         )
     }
 
@@ -79,6 +83,8 @@ class ObservableStyleConfig(
                 this.pressedFontSize != config.pressedFontSize ||
                 this.pressedBorderWidth != config.pressedBorderWidth ||
                 this.pressedBorderColor != config.pressedBorderColor ||
-                config.pressedBorderRadius.isModified(this.pressedBorderRadius)
+                config.pressedBorderRadius.isModified(this.pressedBorderRadius) ||
+                this.backgroundImage != config.backgroundImage ||
+                this.pressedBackgroundImage != config.pressedBackgroundImage
     }
 }

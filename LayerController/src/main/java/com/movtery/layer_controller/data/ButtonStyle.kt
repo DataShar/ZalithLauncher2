@@ -84,6 +84,8 @@ data class ButtonStyle(
      * @param pressedBorderWidth 按下时，边框粗细
      * @param pressedBorderColor 按下时，边框颜色
      * @param pressedBorderRadius 按下时，圆角尺寸
+     * @param backgroundImage 背景图片（缩放后的 PNG，Base64 编码），为null时不显示图片
+     * @param pressedBackgroundImage 按下时，背景图片，为null时沿用普通状态的背景图片
      */
     @Serializable
     data class StyleConfig(
@@ -114,7 +116,11 @@ data class ButtonStyle(
         @SerialName("borderRadius")
         val borderRadius: ButtonShape,
         @SerialName("pressedBorderRadius")
-        val pressedBorderRadius: ButtonShape
+        val pressedBorderRadius: ButtonShape,
+        @SerialName("backgroundImage")
+        val backgroundImage: String? = null,
+        @SerialName("pressedBackgroundImage")
+        val pressedBackgroundImage: String? = null
     ): Modifiable<StyleConfig> {
         init {
             checkInRange("alpha", alpha, ALPHA_RANGE)
@@ -141,7 +147,9 @@ data class ButtonStyle(
                     this.borderColor != other.borderColor ||
                     this.pressedBorderColor != other.pressedBorderColor ||
                     this.borderRadius.isModified(other.borderRadius) ||
-                    this.pressedBorderRadius.isModified(other.pressedBorderRadius)
+                    this.pressedBorderRadius.isModified(other.pressedBorderRadius) ||
+                    this.backgroundImage != other.backgroundImage ||
+                    this.pressedBackgroundImage != other.pressedBackgroundImage
         }
     }
 

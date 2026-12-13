@@ -18,6 +18,16 @@
 
 package com.movtery.zalithlauncher.ui.screens.main.control_editor
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import com.movtery.layer_controller.utils.decodeStyleImage
+import com.movtery.layer_controller.utils.encodeStyleImage
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -484,6 +494,83 @@ fun InfoLayoutColorItem(
                 onColorChanged(color)
             }
         )
+    }
+}
+
+/**
+ * 选择一张图片作为控件背景（图片会被缩小后以 Base64 形式保存在样式中）
+ * @param image 当前图片（Base64），为 null 表示未设置
+ */
+@Composable
+fun InfoLayoutImageItem(
+    modifier: Modifier = Modifier,
+    title: String,
+    image: String?,
+    onImageChanged: (String?) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val failedText = stringResource(R.string.control_editor_edit_style_config_image_failed)
+
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val encoded = encodeStyleImage(context, uri)
+            if (encoded != null) {
+                onImageChanged(encoded)
+            } else {
+                Toast.makeText(context, failedText, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val preview = remember(image) { decodeStyleImage(image) }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        InfoLayoutTextItem(
+            modifier = Modifier.fillMaxWidth(),
+            title = title,
+            icon = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(modifier = Modifier.size(28.dp)) {
+                        TransparentChecker(
+                            modifier = Modifier.fillMaxSize(),
+                            gridSize = 18f
+                        )
+                        if (preview != null) {
+                            Image(
+                                modifier = Modifier.fillMaxSize(),
+                                bitmap = preview,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                    }
+
+                    Icon(
+                        modifier = Modifier.size(28.dp),
+                        painter = painterResource(R.drawable.ic_arrow_right_rounded),
+                        contentDescription = null
+                    )
+                }
+            },
+            onClick = { launcher.launch("image/*") }
+        )
+
+        if (image != null) {
+            InfoLayoutTextItem(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.control_editor_edit_style_config_image_remove),
+                icon = {},
+                onClick = { onImageChanged(null) }
+            )
+        }
     }
 }
 

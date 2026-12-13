@@ -41,8 +41,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -429,10 +432,30 @@ internal fun Modifier.buttonStyle(
         if (isPressed) themeStyle.pressedBorderRadius.toAndroidShape() else themeStyle.borderRadius.toAndroidShape()
     }
 
+    //按下时没有单独设置图片，则沿用普通状态的图片
+    val imageData = remember(themeStyle, isPressed, themeStyle.pressedBackgroundImage, themeStyle.backgroundImage) {
+        if (isPressed) themeStyle.pressedBackgroundImage ?: themeStyle.backgroundImage else themeStyle.backgroundImage
+    }
+    val image = remember(imageData) { decodeStyleImage(imageData) }
+
     return if (style.animateSwap) {
-        this.animatedButtonModifier(alpha, backgroundColor, borderWidth, borderColor, borderRadius)
+        this.animatedButtonModifier(alpha, backgroundColor, borderWidth, borderColor, borderRadius, image)
     } else {
-        this.staticButtonModifier(alpha, backgroundColor, borderWidth, borderColor, borderRadius)
+        this.staticButtonModifier(alpha, backgroundColor, borderWidth, borderColor, borderRadius, image)
+    }
+}
+
+/**
+ * 在背景色之上、边框之下，将图片拉伸铺满整个控件
+ */
+private fun Modifier.backgroundImage(image: ImageBitmap?): Modifier {
+    if (image == null) return this
+    return this.drawBehind {
+        drawImage(
+            image = image,
+            dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+            filterQuality = FilterQuality.Medium
+        )
     }
 }
 
@@ -442,7 +465,8 @@ private fun Modifier.animatedButtonModifier(
     backgroundColor: Color,
     borderWidth: Dp,
     borderColor: Color,
-    borderRadius: RoundedCornerShape
+    borderRadius: RoundedCornerShape,
+    image: ImageBitmap?
 ): Modifier {
     val alphaA by animateFloatAsState(alpha, label = "alphaAnimation")
     val backgroundColorA by animateColorAsState(backgroundColor, label = "bgAnimation")
@@ -455,6 +479,7 @@ private fun Modifier.animatedButtonModifier(
             .alpha(alphaA)
             .clip(borderRadiusA)
             .background(backgroundColorA)
+            .backgroundImage(image)
             .border(
                 width = borderWidthA,
                 color = borderColorA,
@@ -468,12 +493,14 @@ private fun Modifier.staticButtonModifier(
     backgroundColor: Color,
     borderWidth: Dp,
     borderColor: Color,
-    borderRadius: RoundedCornerShape
+    borderRadius: RoundedCornerShape,
+    image: ImageBitmap?
 ) = this.then(
     Modifier
         .alpha(alpha)
         .clip(borderRadius)
         .background(backgroundColor)
+        .backgroundImage(image)
         .border(
             width = borderWidth,
             color = borderColor,
