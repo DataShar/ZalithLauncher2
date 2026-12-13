@@ -1,0 +1,38 @@
+name: Apply Patch File
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch_file:
+        description: "button-image-skins.patch"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download fork files
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Apply patch and remove patch file
+        run: |
+          if [ ! -f "${{ inputs.patch_file }}" ]; then
+            echo "Could not find ${{ inputs.patch_file }} in the top folder of this repo."
+            exit 1
+          fi
+          git apply --whitespace=nowarn "${{ inputs.patch_file }}"
+          rm "${{ inputs.patch_file }}"
+
+      - name: Save changes to fork
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add -A
+          git commit -m "Apply patch ${{ inputs.patch_file }}"
+          git push origin "HEAD:${{ github.ref_name }}"
